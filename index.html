@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edna Adan University Hospital Handover Sheet</title>
+    <style>
+        /* === STYLES === */
+        * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, system-ui, sans-serif; }
+        body { margin: 0; background: #f0f4f8; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+        .app-container { width: 1400px; max-width: 100%; background: white; border-radius: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.15); overflow: hidden; }
+        .login-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(4px); }
+        .login-box { background: white; padding: 40px; border-radius: 32px; text-align: center; max-width: 400px; width: 90%; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+        .login-box h2 { margin-top: 0; color: #0b3b4b; }
+        .login-box button { width: 200px; padding: 15px; margin: 10px; font-size: 18px; border: none; border-radius: 40px; cursor: pointer; font-weight: 600; transition: 0.2s; }
+        .btn-editor { background: #0a9396; color: white; }
+        .btn-editor:hover { background: #08787a; }
+        .btn-viewer { background: #6c757d; color: white; }
+        .btn-viewer:hover { background: #5a6268; }
+        .role-badge { background: #0b3b4b; color: white; padding: 6px 20px; border-radius: 40px; display: inline-block; font-weight: 600; }
+        .header { background: #0b3b4b; color: white; padding: 18px 28px; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { margin: 0; font-size: 1.8rem; font-weight: 400; letter-spacing: 0.5px; }
+        .switch-role { background: white; color: #0b3b4b; border: none; padding: 8px 20px; border-radius: 40px; cursor: pointer; font-weight: 600; transition: 0.2s; }
+        .switch-role:hover { background: #e9ecef; }
+        .main-tabs { display: flex; background: #1d6f7a; }
+        .tab-btn { flex: 1; padding: 14px; border: none; background: none; color: white; font-weight: 600; cursor: pointer; font-size: 16px; border-right: 1px solid #7fb7be; transition: 0.2s; }
+        .tab-btn:last-child { border-right: none; }
+        .tab-btn.active { background: #0b3b4b; }
+        .tab-btn:hover:not(.active) { background: #15656e; }
+        .tab-content { display: none; padding: 28px; }
+        .tab-content.active { display: block; }
+        .step-indicator { display: flex; background: #e9ecef; border-radius: 60px; margin-bottom: 30px; overflow: hidden; }
+        .step { flex: 1; padding: 14px; text-align: center; font-weight: 600; color: #495057; background: #e9ecef; }
+        .step.active { background: #0a9396; color: white; }
+        .form-section { background: #f8f9fa; padding: 25px; border-radius: 24px; margin-bottom: 25px; border: 1px solid #dee2e6; }
+        .form-row { display: flex; flex-wrap: wrap; gap: 20px; margin-bottom: 20px; align-items: center; }
+        .form-group { flex: 1 1 200px; }
+        label { font-weight: 600; display: block; margin-bottom: 8px; color: #1d6f7a; }
+        input, select, textarea { width: 100%; padding: 12px; border: 1px solid #ced4da; border-radius: 16px; font-size: 15px; transition: 0.2s; }
+        input:focus, select:focus, textarea:focus { border-color: #0a9396; outline: none; box-shadow: 0 0 0 3px rgba(10,147,150,0.2); }
+        button { background: #0a9396; color: white; border: none; padding: 14px 30px; border-radius: 40px; cursor: pointer; font-size: 16px; font-weight: 600; margin-right: 12px; transition: 0.2s; }
+        button:hover { background: #08787a; transform: translateY(-2px); }
+        button.secondary { background: #6c757d; }
+        button.secondary:hover { background: #5a6268; }
+        button.danger { background: #b23b3b; }
+        button.danger:hover { background: #932f2f; }
+        .output { background: #1e2b3a; color: #e0e0e0; padding: 20px; border-radius: 20px; white-space: pre-wrap; font-family: 'Courier New', monospace; max-height: 400px; overflow-y: auto; margin-top: 20px; border: 1px solid #2d3f4f; }
+        .shift-card { background: white; border-radius: 24px; margin-bottom: 30px; box-shadow: 0 8px 20px rgba(0,0,0,0.05); border: 1px solid #dee2e6; overflow: hidden; }
+        .shift-header { background: #e2f0f2; padding: 18px 24px; font-size: 1.3rem; font-weight: 600; color: #0b3b4b; display: flex; flex-wrap: wrap; gap: 30px; border-bottom: 2px solid #b0d4da; }
+        .shift-header span { background: white; padding: 5px 18px; border-radius: 40px; font-size: 1rem; color: #0b3b4b; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .shift-totals { background: #f8f9fa; padding: 12px 24px; font-weight: 500; border-bottom: 1px solid #dee2e6; display: flex; flex-wrap: wrap; gap: 20px; }
+        .team-grid { display: flex; flex-wrap: wrap; gap: 16px; margin: 8px 0 12px 0; padding: 0 24px; }
+        .team-member { background: #e9ecef; border-radius: 30px; padding: 4px 16px; font-size: 0.95rem; }
+        .admissions-row { background: #d0e6e8; padding: 8px 24px; font-weight: 500; display: flex; flex-wrap: wrap; gap: 30px; border-top: 1px solid #b0d4da; }
+        .patient-block { padding: 20px 24px; border-bottom: 1px solid #dee2e6; }
+        .patient-block:last-child { border-bottom: none; }
+        .patient-title { font-size: 1.2rem; font-weight: 600; color: #0a9396; margin-bottom: 10px; }
+        .patient-title span { background: #e2f0f2; padding: 4px 12px; border-radius: 30px; font-size: 0.9rem; margin-left: 15px; }
+        .history-section { background: #fafafa; padding: 15px; border-radius: 16px; margin: 10px 0; white-space: pre-wrap; font-family: 'Courier New', monospace; font-size: 0.95rem; max-height: 300px; overflow-y: auto; }
+        .info-line { margin: 8px 0; font-weight: 500; }
+        .info-line strong { color: #1d6f7a; width: 120px; display: inline-block; }
+        .hidden { display: none !important; }
+        .mt-2 { margin-top: 15px; }
+        .text-right { text-align: right; }
+        .alert { background: #fff3cd; border: 1px solid #ffeeba; padding: 15px; border-radius: 20px; color: #856404; }
+        .flex-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+        .small-input { max-width: 120px; }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <!-- Login Overlay -->
+    <div id="loginOverlay" class="login-overlay">
+        <div class="login-box">
+            <h2>👤 Select role</h2>
+            <button class="btn-editor" onclick="setRole('editor')">📝 Editor</button>
+            <button class="btn-viewer" onclick="setRole('viewer')">👁️ Viewer</button>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="mainApp" class="hidden">
+        <div class="header">
+            <h1>🏥 Edna Adan University Hospital Handover Sheet</h1>
+            <div>
+                <span id="roleDisplay" class="role-badge">Editor</span>
+                <button class="switch-role" onclick="logout()">Switch role</button>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="main-tabs">
+            <button id="tabCreateBtn" class="tab-btn active" onclick="switchMainTab('create')">✏️ Create report</button>
+            <button id="tabViewBtn" class="tab-btn" onclick="switchMainTab('view')">📋 View reports</button>
+        </div>
+
+        <!-- CREATE TAB -->
+        <div id="createTab" class="tab-content active">
+            <div class="step-indicator" id="stepIndicator">
+                <div class="step active" id="step1Label">1. Shift info</div>
+                <div class="step" id="step2Label">2. Patient details</div>
+                <div class="step" id="step3Label">3. Preview / finish</div>
+            </div>
+
+            <div id="step1" class="form-section">
+                <h3>📋 Shift details</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Date & time</label>
+                        <input type="datetime-local" id="shiftDate">
+                    </div>
+                    <div class="form-group">
+                        <label>Shift letter</label>
+                        <select id="shiftLetter">
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="D">D</option>
+                        </select>
+                    </div>
+                </div>
+                <h4>👥 Duty team</h4>
+                <div class="form-row">
+                    <div class="form-group"><label>Senior Resident</label><input type="text" id="teamSenior"></div>
+                    <div class="form-group"><label>Junior Resident</label><input type="text" id="teamJunior"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>GP</label><input type="text" id="teamGP"></div>
+                    <div class="form-group"><label>Intern</label><input type="text" id="teamIntern"></div>
+                </div>
+                <h4>📊 Delivery totals</h4>
+                <div class="form-row">
+                    <div class="form-group"><label>Total VD</label><input type="number" id="totalVD" value="0"></div>
+                    <div class="form-group"><label>Total CS</label><input type="number" id="totalCS" value="0"></div>
+                </div>
+                <h4>🏥 Admissions</h4>
+                <div class="form-row">
+                    <div class="form-group"><label>Maternity</label><input type="number" id="admissionsMaternity" value="0"></div>
+                    <div class="form-group"><label>Medical</label><input type="number" id="admissionsMedical" value="0"></div>
+                    <div class="form-group"><label>NICU</label><input type="number" id="admissionsNICU" value="0"></div>
+                </div>
+                <button onclick="nextStep(1)">Next ➡️</button>
+            </div>
+
+            <div id="step2" class="form-section hidden">
+                <h3>📝 Patient details</h3>
+                <div class="form-row">
+                    <div class="form-group"><label>Name</label><input type="text" id="pName"></div>
+                    <div class="form-group"><label>Age</label><input type="text" id="pAge"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Diagnosis</label><input type="text" id="pDiag"></div>
+                    <div class="form-group">
+                        <label>Mode of Delivery</label>
+                        <select id="pMode">
+                            <option value="NVD">NVD</option>
+                            <option value="C-Section">C-Section</option>
+                            <option value="Instrumental">Instrumental</option>
+                            <option value="N/A">N/A</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group"><label>Condition</label><input type="text" id="pCond"></div>
+                <div class="form-group"><label>Notes / Handover</label><textarea id="pNote" rows="4"></textarea></div>
+                <div style="margin-top: 20px;">
+                    <button onclick="prevStep(2)">⬅️ Previous</button>
+                    <button onclick="savePatient()" class="secondary">💾 Save patient</button>
+                    <button onclick="nextStep(2)">⏩ Preview</button>
+                </div>
+            </div>
+
+            <div id="step3" class="form-section hidden">
+                <h3>🔍 Preview</h3>
+                <div id="shiftPreview" class="output"></div>
+                <div style="margin-top: 20px;">
+                    <button onclick="prevStep(3)">⬅️ Previous</button>
+                    <button id="finishBtn" onclick="finishShift()" class="secondary">✅ Finish & Save</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW TAB -->
+        <div id="viewTab" class="tab-content">
+            <div class="flex-row">
+                <h2>📋 All shifts</h2>
+                <button class="secondary" onclick="loadShifts()">🔄 Refresh</button>
+            </div>
+            <div id="shiftsList"></div>
+            <p id="noShifts" class="alert hidden">No shifts saved yet.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // CONFIG: Point to the Netlify Function
+    const API_URL = "/.netlify/functions/save"; 
+    const VIEW_URL = "https://api.sheetbest.com/sheets/574cc568-d088-47f4-b68b-24aed1eeeeb5";
+
+    let currentRole = null;
+    let currentShift = {
+        shift_id: "SH-" + Date.now(),
+        shift_date: "",
+        shift_letter: "A",
+        senior_resident: "",
+        junior_resident: "",
+        gp: "",
+        intern: "",
+        total_vd: 0,
+        total_cs: 0,
+        admissions_maternity: 0,
+        admissions_medical: 0,
+        admissions_nicu: 0,
+        created_by: "Editor",
+        patients: []
+    };
+
+    function setRole(role) {
+        currentRole = role;
+        document.getElementById('loginOverlay').classList.add('hidden');
+        document.getElementById('mainApp').classList.remove('hidden');
+        document.getElementById('roleDisplay').innerText = role;
+        
+        // Initialize date
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth()+1).padStart(2,'0');
+        const dd = String(now.getDate()).padStart(2,'0');
+        const hh = String(now.getHours()).padStart(2,'0');
+        const min = String(now.getMinutes()).padStart(2,'0');
+        document.getElementById('shiftDate').value = `${yyyy}-${mm}-${dd}T${hh}:${min}`;
+
+        if (role === 'viewer') switchMainTab('view');
+        else loadShifts();
+    }
+
+    function logout() { location.reload(); }
+
+    function switchMainTab(tab) {
+        document.querySelectorAll('.tab-btn, .tab-content').forEach(el => el.classList.remove('active'));
+        if (tab === 'create') {
+            document.getElementById('tabCreateBtn').classList.add('active');
+            document.getElementById('createTab').classList.add('active');
+        } else {
+            document.getElementById('tabViewBtn').classList.add('active');
+            document.getElementById('viewTab').classList.add('active');
+            loadShifts();
+        }
+    }
+
+    function showStep(step) {
+        document.querySelectorAll('.step').forEach((el, i) => el.classList.toggle('active', i+1 === step));
+        document.querySelectorAll('.form-section').forEach(el => el.classList.add('hidden'));
+        document.getElementById('step' + step).classList.remove('hidden');
+        if (step === 3) updatePreview();
+    }
+
+    function nextStep(s) {
+        if (s === 1) {
+            currentShift.shift_date = document.getElementById('shiftDate').value;
+            currentShift.shift_letter = document.getElementById('shiftLetter').value;
+            currentShift.senior_resident = document.getElementById('teamSenior').value;
+            currentShift.junior_resident = document.getElementById('teamJunior').value;
+            currentShift.gp = document.getElementById('teamGP').value;
+            currentShift.intern = document.getElementById('teamIntern').value;
+            currentShift.total_vd = document.getElementById('totalVD').value;
+            currentShift.total_cs = document.getElementById('totalCS').value;
+            currentShift.admissions_maternity = document.getElementById('admissionsMaternity').value;
+            currentShift.admissions_medical = document.getElementById('admissionsMedical').value;
+            currentShift.admissions_nicu = document.getElementById('admissionsNICU').value;
+        }
+        showStep(s + 1);
+    }
+
+    function prevStep(s) { showStep(s - 1); }
+
+    function savePatient() {
+        const p = {
+            name: document.getElementById('pName').value,
+            age: document.getElementById('pAge').value,
+            diagnosis: document.getElementById('pDiag').value,
+            modeOfDelivery: document.getElementById('pMode').value,
+            condition: document.getElementById('pCond').value,
+            note: document.getElementById('pNote').value
+        };
+        currentShift.patients.push(p);
+        alert("Patient added!");
+        document.querySelectorAll('#step2 input, #step2 textarea').forEach(el => el.value = "");
+    }
+
+    function updatePreview() {
+        document.getElementById('shiftPreview').innerText = JSON.stringify(currentShift, null, 2);
+    }
+
+    async function finishShift() {
+        const btn = document.getElementById('finishBtn');
+        btn.disabled = true;
+        btn.innerText = "Saving...";
+        try {
+            const res = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(currentShift)
+            });
+            const data = await res.json();
+            if (data.success) {
+                alert("Saved successfully!");
+                location.reload();
+            } else throw new Error(data.error);
+        } catch (e) {
+            alert("Error: " + e.message);
+            btn.disabled = false;
+            btn.innerText = "✅ Finish & Save";
+        }
+    }
+
+    async function loadShifts() {
+        try {
+            const res = await fetch(VIEW_URL);
+            const data = await res.json();
+            const list = document.getElementById('shiftsList');
+            const noShifts = document.getElementById('noShifts');
+            
+            list.innerHTML = "";
+            if (!data || data.length === 0) {
+                noShifts.classList.remove('hidden');
+                return;
+            }
+            noShifts.classList.add('hidden');
+
+            data.forEach(s => {
+                const shiftDiv = document.createElement('div');
+                shiftDiv.className = 'shift-card';
+                
+                let patientsHtml = "";
+                if (s.patients) {
+                    try {
+                        const pts = typeof s.patients === 'string' ? JSON.parse(s.patients) : s.patients;
+                        patientsHtml = pts.map((p, idx) => `
+                            <div class="patient-block">
+                                <div class="patient-title">Patient ${idx + 1}</div>
+                                <div class="info-line"><strong>Name:</strong> ${p.name || '—'} (${p.age || '—'})</div>
+                                <div class="info-line"><strong>Diagnosis:</strong> ${p.diagnosis || '—'}</div>
+                                <div class="info-line"><strong>Mode:</strong> ${p.modeOfDelivery || '—'}</div>
+                                <div class="info-line"><strong>Condition:</strong> ${p.condition || '—'}</div>
+                                <div class="history-section">${p.note || '—'}</div>
+                            </div>
+                        `).join('');
+                    } catch(e) { 
+                        patientsHtml = `<p style="padding:20px; color:red;">Error parsing patient data</p>`;
+                    }
+                }
+
+                shiftDiv.innerHTML = `
+                    <div class="shift-header">
+                        <span>Shift ${s.shift_letter || '—'}</span>
+                        <span>${s.shift_date || '—'}</span>
+                    </div>
+                    <div class="team-grid">
+                        <span class="team-member">Sr: ${s.senior_resident || '—'}</span>
+                        <span class="team-member">Jr: ${s.junior_resident || '—'}</span>
+                        <span class="team-member">GP: ${s.gp || '—'}</span>
+                        <span class="team-member">Intern: ${s.intern || '—'}</span>
+                    </div>
+                    <div class="shift-totals">
+                        <span>💉 VD: ${s.total_vd || 0}</span>
+                        <span>🔪 CS: ${s.total_cs || 0}</span>
+                    </div>
+                    <div class="admissions-row">
+                        <span>🏥 Mat: ${s.admissions_maternity || 0}</span>
+                        <span>🏥 Med: ${s.admissions_medical || 0}</span>
+                        <span>🏥 NICU: ${s.admissions_nicu || 0}</span>
+                    </div>
+                    ${patientsHtml || '<p style="padding:20px; color:#6c757d;">No patients in this shift.</p>'}
+                `;
+                list.appendChild(shiftDiv);
+            });
+        } catch (e) { 
+            console.error(e);
+            document.getElementById('noShifts').classList.remove('hidden');
+            document.getElementById('noShifts').innerText = "Error loading shifts: " + e.message;
+        }
+    }
+</script>
+</body>
+</html>
